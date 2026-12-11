@@ -1,0 +1,30 @@
+{% macro painel_acesso() %}
+<div class="access-layout">
+    <aside class="access-institution">
+        <div class="auth-brand">
+            <div class="auth-logo">
+                <img src="{{ url_for('static', filename='img/nexo-cubo-brilho.png') }}" alt="" width="253" height="279" decoding="async">
+            </div>
+            <p class="auth-eyebrow">NEXO <span>Faturamento Inteligente</span></p>
+        </div>
+        <div class="access-art" aria-hidden="true">
+            <span class="access-cube"></span>
+        </div>
+        <p class="access-message">Inteligência que impulsiona seu faturamento.</p>
+    </aside>
+
+    <main class="access-main">
+        <div class="access-return">
+            <a href="{{ url_for('index') }}"><span aria-hidden="true">←</span> Voltar ao site</a>
+        </div>
+        <div class="access-content">
+            {{ caller() }}
+        </div>
+        <footer class="access-legal">
+            <a href="{{ url_for('documentos_publicos.termos_de_uso') }}">Termos de Uso</a>
+            <span aria-hidden="true">·</span>
+            <a href="{{ url_for('documentos_publicos.politica_de_privacidade') }}">Política de Privacidade</a>
+        </footer>
+    </main>
+</div>
+{% endmacro %}
