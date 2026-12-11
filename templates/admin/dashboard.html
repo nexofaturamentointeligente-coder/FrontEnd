@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+
+{% block title %}Dashboard — NEXO Admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% macro metric(label, value, note, tone) %}
+<div class="kpi-tile admin-metric">
+    <dt class="kpi-label"><span class="admin-status-dot {{ tone }}" aria-hidden="true"></span>{{ label }}</dt>
+    <dd class="admin-metric-data">
+        <span class="kpi-value">{{ value }}</span>
+        <span class="kpi-foot">{{ note }}</span>
+    </dd>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="admin-overview">
+    <div class="page-head">
+        <div>
+            <h1>Visão geral</h1>
+            <p class="sub">Carteira de empresas e acompanhamento das entregas.</p>
+        </div>
+        <div class="page-head-actions">
+            <a href="{{ url_for('admin.diagnostico_email') }}" class="btn-ghost"><i class="bi bi-envelope-check" aria-hidden="true"></i> Diagnóstico de e-mail</a>
+            <a href="{{ url_for('admin.empresa_nova') }}" class="btn-nexo"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nova empresa</a>
+        </div>
+    </div>
+
+    <dl class="nexo-card admin-metrics" aria-label="Indicadores da carteira">
+        {{ metric('Empresas ativas', m.num(stats.ativas), 'de ' ~ m.num(stats.total) ~ ' empresas', 'is-active') }}
+        {{ metric('Empresas suspensas', m.num(stats.suspensas), 'Novas entregas bloqueadas', 'is-paused') }}
+        {{ metric('Empresas canceladas', m.num(stats.canceladas), 'Contratos encerrados', 'is-closed') }}
+        {{ metric('Receita estimada mensal', 'R$ ' ~ m.brl(stats.receita_estimada), 'Valor dos contratos ativos ou dos planos de catálogo', 'is-revenue') }}
+    </dl>
+
+    {% if alertas_contratuais or termos_atrasados or homologacoes or divergencias_pdv %}
+    <section class="admin-pending" aria-label="Pendências operacionais">
+        {% if alertas_contratuais %}
+        <article class="admin-pending-card{{ ' is-attention' if alertas_contratuais.suspensoes_expiradas or alertas_contratuais.atencao or alertas_contratuais.vencendo or alertas_contratuais.suspensoes_terminando }}">
+            <div>
+                <h2>Contratos</h2>
+                <p>{{ alertas_contratuais.suspensoes_expiradas }} suspensão(ões) vencida(s) aguardando reconciliação ·
+                   {{ alertas_contratuais.suspensoes_terminando }} terminando em breve ·
+                   {{ alertas_contratuais.vencendo }} contrato(s) perto do vencimento ·
+                   {{ alertas_contratuais.atencao }} pendência(s) ·
+                   {{ alertas_contratuais.legado }} empresa(s) no regime legado.</p>
+            </div>
+            <a href="{{ url_for('contratos.visao_geral') }}" class="admin-pending-link">Abrir visão contratual <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        </article>
+        {% endif %}
+        {% if homologacoes %}
+        <article class="admin-pending-card is-review">
+            <div>
+                <h2>Homologações</h2>
+                <p>{{ homologacoes|length }} {{ 'análise com relatórios de cliente aguarda' if homologacoes|length == 1 else 'análises com relatórios de clientes aguardam' }} validação.</p>
+            </div>
+            <a href="#admin-homologacoes" class="admin-pending-link">Abrir fila <i class="bi bi-arrow-down" aria-hidden="true"></i></a>
+        </article>
+        {% endif %}
+        {% if termos_atrasados %}
+        <article class="admin-pending-card is-terms">
+            <div>
+                <h2>Termos e aceites</h2>
+                <p>{{ termos_atrasados }} cliente(s) com aceite dos termos pendente há mais de {{ termos_dias_alerta }} dias.</p>
+            </div>
+            <a href="{{ url_for('admin.termos_aceites') }}" class="admin-pending-link">Ver pendências <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+        </article>
+        {% endif %}
+        {% for item in divergencias_pdv %}
+        <div class="admin-pending-pdv">
+            {{ m.card_pdv_consultor(item.validacao, 'Divergência no total do PDV: ' ~ (item.analise.empresa.nome_fantasia or item.analise.empresa.razao_social) ~ ' · ref. ' ~ item.referencia, url_for('admin.analise_upload', id_analise=item.analise.id_analise), 'Abrir a análise') }}
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="admin-charts" aria-label="Distribuição da carteira e das análises">
+        <article class="nexo-card admin-chart-card">
+            <div class="nexo-card-head">
+                <div><h2>Empresas por status</h2><p class="sub">Distribuição da carteira</p></div>
+            </div>
+            <div class="nexo-card-body">
+                {% if stats.total > 0 %}
+                <div class="admin-status-chart">
+                    <div id="chartStatus" class="chart-box sm"></div>
+                    <ul class="admin-status-legend" aria-label="Contagem por status">
+                        {% for label in dashboard_data.empresas_status.labels %}
+                        <li><span class="admin-status-dot {{ ['is-active', 'is-paused', 'is-closed'][loop.index0] }}"></span><span>{{ label }}</span><strong>{{ m.num(dashboard_data.empresas_status['values'][loop.index0]) }}</strong></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="es-icon"><i class="bi bi-buildings" aria-hidden="true"></i></div>
+                    <p>Nenhuma empresa cadastrada ainda.</p>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+        <article class="nexo-card admin-chart-card">
+            <div class="nexo-card-head">
+                <div><h2>Empresas por plano</h2><p class="sub">Distribuição em Bronze, Prata e Ouro</p></div>
+            </div>
+            <div class="nexo-card-body">
+                {% if stats.total > 0 %}
+                <div id="chartPlano" class="chart-box sm"></div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="es-icon"><i class="bi bi-bar-chart" aria-hidden="true"></i></div>
+                    <p>Cadastre uma empresa para ver a distribuição por plano.</p>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+        <article class="nexo-card admin-chart-card">
+            <div class="nexo-card-head">
+                <div><h2>Análises por status</h2><p class="sub">Fluxo operacional das entregas</p></div>
+            </div>
+            <div class="nexo-card-body">
+                {% if analises %}
+                <div id="chartAnalisesStatus" class="chart-box sm"></div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="es-icon"><i class="bi bi-clipboard-data" aria-hidden="true"></i></div>
+                    <p>Nenhuma análise cadastrada ainda.</p>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+    </section>
+
+    <div class="admin-work-queue">
+        <section class="table-wrap" aria-labelledby="admin-homologacoes">
+            <div class="nexo-card-head">
+                <div>
+                    <h2 id="admin-homologacoes" tabindex="-1">Homologação de relatórios de clientes</h2>
+                    {% if homologacoes %}<p class="sub">{{ homologacoes|length }} {{ 'análise aguardando' if homologacoes|length == 1 else 'análises aguardando' }} validação</p>{% endif %}
+                </div>
+            </div>
+            {% if homologacoes %}
+            <div class="table-responsive-x">
+                <table class="nexo-table">
+                    <thead>
+                        <tr><th scope="col">Empresa</th><th scope="col">Referência</th><th scope="col">Vendas</th><th scope="col">Compras</th><th scope="col" class="text-end">Ação</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for h in homologacoes %}
+                        {% set empresa = h.analise.empresa.nome_fantasia or h.analise.empresa.razao_social %}
+                        {% set referencia = '%02d'|format(h.analise.mes_referencia) ~ '/' ~ h.analise.ano_referencia %}
+                        <tr>
+                            <td class="t-strong">{{ empresa }}</td>
+                            <td class="t-mut t-mono">{{ referencia }}</td>
+                            <td>{% if h.tem_vendas %}<span class="nexo-badge b-green">Recebido</span>{% else %}<span class="nexo-badge b-amber">Pendente</span>{% endif %}</td>
+                            <td>{% if h.tem_compras %}<span class="nexo-badge b-green">Recebido</span>{% else %}<span class="nexo-badge b-amber">Pendente</span>{% endif %}</td>
+                            <td class="text-end">
+                                {% if h.pronto %}
+                                <form method="POST" action="{{ url_for('admin.processar_analise', id_analise=h.analise.id_analise) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn-nexo btn-sm-x" aria-label="Homologar e executar ETL para {{ empresa }}, {{ referencia }}">Homologar e executar ETL</button>
+                                </form>
+                                {% else %}
+                                <a href="{{ url_for('admin.analise_upload', id_analise=h.analise.id_analise) }}" class="btn-ghost btn-sm-x" aria-label="Revisar relatórios de {{ empresa }}, {{ referencia }}">Revisar <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state admin-queue-empty"><p>Nenhum relatório de cliente aguarda homologação.</p></div>
+            {% endif %}
+        </section>
+
+        <section class="table-wrap" aria-labelledby="admin-ultimas-analises">
+            <div class="nexo-card-head">
+                <div><h2 id="admin-ultimas-analises">Últimas análises</h2><p class="sub">Entregas recentes</p></div>
+                <a href="{{ url_for('admin.analises') }}" class="btn-ghost btn-sm-x" aria-label="Ver todas as análises">Ver todas</a>
+            </div>
+            {% if analises %}
+            <div class="table-responsive-x">
+                <table class="nexo-table">
+                    <thead>
+                        <tr><th scope="col">Empresa</th><th scope="col">Período</th><th scope="col">Status</th><th scope="col" class="text-end">Ação</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for a in analises[:6] %}
+                        {% set empresa = a.empresa.nome_fantasia or a.empresa.razao_social %}
+                        {% set periodo = m.periodo(a.periodo_inicio, a.periodo_fim) %}
+                        <tr>
+                            <td class="t-strong">{{ empresa }}<span class="admin-analysis-kind">{{ 'Quinzenal' if a.tipo_analise == 'QUINZENAL' else 'Mensal' }}</span></td>
+                            <td class="t-mut t-mono t-periodo">{{ periodo }}</td>
+                            <td>{{ m.badge_analise(a.status_analise) }}</td>
+                            <td class="text-end">
+                                <a href="{{ url_for('admin.analise_upload', id_analise=a.id_analise) }}" class="btn-ghost btn-sm-x" aria-label="Abrir análise de {{ empresa }}, {{ periodo|striptags }}">Abrir <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state admin-queue-empty"><p>Nenhuma análise cadastrada ainda.</p></div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{# A fila de análises pode existir mesmo sem empresas ativas na carteira: cada
+   gráfico só é desenhado se a sua caixa estiver na página (NEXO.plot ignora id ausente). #}
+{% if stats.total > 0 or analises %}
+<script nonce="{{ csp_nonce }}">
+  const dashboardData = {{ dashboard_data|tojson }};
+
+  /* Gráficos estáticos (sem zoom nem captura de toque no celular): os valores
+     ficam visíveis no próprio gráfico, nos rótulos e na legenda. */
+  function nexoPasso(valores) {
+    /* Eixo de contagem só com inteiros, sem dezenas de marcas quando a carteira cresce. */
+    var maior = Math.max.apply(null, valores.concat([1]));
+    return Math.max(1, Math.ceil(maior / 4));
+  }
+  var rotuloNum = { color: NEXO.colors.textStrong, size: 13, family: 'JetBrains Mono, monospace' };
+
+  (function () {
+    var st = dashboardData.empresas_status;
+    var total = st.values.reduce(function (a, b) { return a + b; }, 0);
+    NEXO.staticPlot('chartStatus', [{
+      type: 'pie', hole: 0.72, sort: false, direction: 'clockwise',
+      labels: st.labels,
+      values: st.values,
+      marker: { colors: [NEXO.colors.green, NEXO.colors.amber, NEXO.colors.red], line: { color: NEXO.colors.sliceLine, width: 3 } },
+      textinfo: 'none',
+      hoverinfo: 'label+value+percent'
+    }], {
+      height: 150, margin: { l: 0, r: 0, t: 4, b: 4 },
+      showlegend: false,
+      annotations: [{
+        x: 0.5, y: 0.5, showarrow: false,
+        text: '<b>' + total + '</b><br><span style="font-size:11px;color:' + NEXO.colors.text + ';font-family:Inter,sans-serif;">empresas</span>',
+        font: { size: 22, color: NEXO.colors.textMax, family: 'Inter, sans-serif' }
+      }]
+    });
+    NEXO.descrever('chartStatus', 'Empresas por status, ' + total + ' no total: ' + st.labels.map(function (l, i) { return l + ' ' + st.values[i]; }).join(', ') + '.');
+  })();
+
+  NEXO.staticPlot('chartPlano', [{
+    type: 'bar',
+    x: dashboardData.empresas_plano.labels,
+    y: dashboardData.empresas_plano.values,
+    marker: {
+      color: [NEXO.colors.planBronze, NEXO.colors.planPrata, NEXO.colors.planOuro],
+      line: { color: NEXO.colors.barEdgeStrong, width: 1 }
+    },
+    width: 0.5,
+    text: dashboardData.empresas_plano.values, textposition: 'outside', textfont: rotuloNum, cliponaxis: false,
+    hovertemplate: '%{x}: %{y} empresa(s)<extra></extra>'
+  }], {
+    yaxis: { dtick: nexoPasso(dashboardData.empresas_plano.values), rangemode: 'tozero', tickformat: 'd' },
+    xaxis: { tickfont: { size: 12, color: NEXO.colors.textStrong } },
+    height: 150, margin: { l: 30, r: 10, t: 22, b: 27 }
+  });
+  NEXO.descrever('chartPlano', 'Empresas por plano: ' + dashboardData.empresas_plano.labels.map(function (l, i) {
+    return l + ' ' + dashboardData.empresas_plano.values[i];
+  }).join(', ') + '.');
+
+  NEXO.staticPlot('chartAnalisesStatus', [{
+    type: 'bar',
+    orientation: 'h',
+    x: dashboardData.analises_status.values,
+    y: dashboardData.analises_status.labels,
+    marker: {
+      color: [NEXO.colors.barAmber, NEXO.colors.barInfo, NEXO.colors.barPurple, NEXO.colors.barGreen],
+      line: { color: NEXO.colors.barEdge, width: 1 }
+    },
+    width: 0.58,
+    text: dashboardData.analises_status.values, textposition: 'outside', textfont: rotuloNum, cliponaxis: false,
+    hovertemplate: '%{y}: %{x} análise(s)<extra></extra>'
+  }], {
+    margin: { l: 110, r: 30, t: 7, b: 25 },
+    xaxis: { dtick: nexoPasso(dashboardData.analises_status.values), rangemode: 'tozero', tickformat: 'd', showgrid: true },
+    yaxis: { tickfont: { size: 11, color: NEXO.colors.textStrong }, autorange: 'reversed', automargin: true },
+    height: 150
+  });
+  NEXO.descrever('chartAnalisesStatus', 'Análises por status: ' + dashboardData.analises_status.labels.map(function (l, i) {
+    return l + ' ' + dashboardData.analises_status.values[i];
+  }).join(', ') + '.');
+</script>
+{% endif %}
+{% endblock %}

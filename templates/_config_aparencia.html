@@ -1,0 +1,19 @@
+<section class="config-secao config-aparencia" id="aparencia" aria-labelledby="titulo-aparencia">
+    <h2 class="config-secao-titulo" id="titulo-aparencia">Aparência</h2>
+    <div class="nexo-card nexo-card-pad">
+        <fieldset data-aparencia disabled aria-describedby="aparencia-dica">
+            <legend class="nexo-label">Tema do portal</legend>
+            <p class="field-hint" id="aparencia-dica">A preferência é salva neste navegador. A opção Sistema acompanha o tema do dispositivo.</p>
+            <div class="aparencia-opcoes">
+                {% for valor, rotulo, icone in [('light', 'Claro', 'bi-sun'), ('dark', 'Escuro', 'bi-moon-stars'), ('system', 'Sistema', 'bi-display')] %}
+                <div class="aparencia-opcao">
+                    <input type="radio" name="aparencia" id="aparencia-{{ valor }}" value="{{ valor }}" class="visually-hidden" {{ 'checked' if valor == 'dark' }}>
+                    <label for="aparencia-{{ valor }}"><i class="bi {{ icone }}" aria-hidden="true"></i> {{ rotulo }}</label>
+                </div>
+                {% endfor %}
+            </div>
+            <p class="field-hint mt-2 mb-0" data-aparencia-status role="status" hidden>O navegador bloqueou o armazenamento. A preferência vale nesta página.</p>
+        </fieldset>
+        <noscript><p class="field-hint mt-2 mb-0">Ative o JavaScript para escolher o tema.</p></noscript>
+    </div>
+</section>
