@@ -102,6 +102,37 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* A landing tem um único fundo. O Raio-X público e os documentos mantêm seus tokens. */
+body:has(> main > .lp-hero) {
+  --nexo-bg: #191222;
+  --nexo-bg-2: #20172d;
+  --nexo-surface: #2a2038;
+  --nexo-surface-2: #332644;
+  --nexo-surface-3: #3e3052;
+  --nexo-text: #faf6ff;
+  --nexo-text-2: #e0d5ea;
+  --nexo-text-3: #c5b6d2;
+  --nexo-accent-text: #dbc3ff;
+  --nexo-accent: #bfa2f0;
+  --nexo-accent-soft: rgb(181 145 234 / 16%);
+  --nexo-accent-glow: rgb(146 101 214 / 23%);
+  --nexo-action: #7945c4;
+  --nexo-action-dark: #6637ab;
+  --nexo-border: rgb(225 205 248 / 14%);
+  --nexo-border-strong: rgb(225 205 248 / 27%);
+  background:
+    radial-gradient(ellipse 64rem 34rem at 50% 10rem, #3d2856, transparent 78%),
+    linear-gradient(180deg, #271a37 0%, #241831 24%, #1b1428 56%, #251932 81%, #191222 100%);
+}
+
+body:has(> main > .lp-hero) > main > section {
+  padding-block: clamp(3.75rem, 7.2vw, 6.5rem);
+}
+
+body:has(> main > .lp-hero) > main > section + section {
+  border-block-start: 1px solid var(--nexo-border);
+}
+
 a { color: inherit; text-decoration: none; }
 a:hover { color: var(--nexo-accent); }
 
@@ -135,6 +166,10 @@ section { padding: 96px 0; position: relative; }
   backdrop-filter: saturate(140%) blur(16px);
   -webkit-backdrop-filter: saturate(140%) blur(16px);
   border-bottom: 1px solid var(--nexo-border);
+}
+body:has(> main > .lp-hero) > .nexo-header {
+  background: rgb(29 21 43 / 94%);
+  border-block-end-color: var(--nexo-border-strong);
 }
 .nexo-header-inner {
   max-width: 1240px; margin: 0 auto;
@@ -229,38 +264,40 @@ section { padding: 96px 0; position: relative; }
 .section-tag--destaque { font-size: 0.92rem; padding: 8px 18px; }
 .section-title { margin-bottom: 18px; max-width: 28ch; margin-inline: auto; text-wrap: balance; }
 .section-subtitle { color: var(--nexo-text-2); max-width: 700px; font-size: 1.04rem; }
-.lp-secao-cabeca { max-width: 780px; margin: 0 auto 52px; text-align: center; }
-.lp-secao-cabeca .section-title { max-width: 34ch; }
-.lp-secao-cabeca .section-subtitle { margin: 0 auto; }
+.lp-secao-cabeca { max-width: 760px; margin: 0 auto clamp(1.75rem, 3.5vw, 2.75rem); text-align: center; }
+.lp-secao-cabeca .section-title { max-width: 29ch; margin-bottom: 14px; letter-spacing: -0.035em; }
+.lp-secao-cabeca .section-subtitle { max-width: 62ch; margin: 0 auto; text-wrap: pretty; }
 
 /* ============================================================
-   5. Hero (centralizado, com brilho suave)
+   5. Hero
    ============================================================ */
-.hero { overflow: hidden; }
-.lp-hero { padding: 128px 0 120px; text-align: center; isolation: isolate; }
-.lp-hero::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 56px 56px; background-position: center top;
-  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 30%, #000 20%, transparent 72%);
-  mask-image: radial-gradient(ellipse 60% 70% at 50% 30%, #000 20%, transparent 72%);
+body:has(> main > .lp-hero) > main > .lp-hero {
+  padding-block: clamp(4rem, 12vh, 7.75rem) clamp(4rem, 11vh, 7rem);
+  text-align: center;
 }
-.bg-ornament {
-  position: absolute; z-index: -1; top: -300px; left: 50%; transform: translateX(-50%);
-  width: min(1100px, 150vw); height: 780px;
-  background: radial-gradient(closest-side, rgba(125, 88, 189, 0.33), rgba(129, 100, 190, 0.12) 55%, transparent 76%);
-  filter: blur(24px); pointer-events: none;
-}
-.lp-hero-conteudo { position: relative; max-width: 980px; }
+.bg-ornament { display: none; }
+.lp-hero-conteudo { max-width: 1080px; }
 .lp-hero h1 {
-  max-width: 17ch; margin: 0 auto 26px;
-  font-size: clamp(2.35rem, 1.1rem + 3.9vw, 4.5rem); line-height: 1.07; letter-spacing: -0.035em;
+  max-width: 24ch;
+  margin: 0 auto 22px;
+  font-size: clamp(2.35rem, 1.1rem + 4vw, 4.65rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.05em;
   text-wrap: balance;
 }
-.lp-hero .lead { max-width: 40rem; margin: 0 auto; font-size: clamp(1.02rem, 0.94rem + 0.35vw, 1.2rem); line-height: 1.75; }
-.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 40px 0 0; }
+.lp-hero h1 .accent { display: block; }
+.lp-hero .lead {
+  max-width: 39rem;
+  margin: 0 auto;
+  font-size: clamp(1rem, 0.94rem + 0.35vw, 1.16rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 30px 0 0; }
+.hero-cta .btn-nexo { min-height: 52px; }
+.hero-cta .btn-nexo-secondary { background: var(--nexo-bg-2); }
+.hero-cta .btn-nexo-secondary:hover { background: var(--nexo-surface-2); }
 
 /* ============================================================
    6. Selo do painel demonstrativo
@@ -313,12 +350,8 @@ section { padding: 96px 0; position: relative; }
 .lp-beneficios { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .lp-beneficios > li { display: flex; min-width: 0; }
 .lp-beneficio {
-  position: relative; width: 100%; overflow: hidden; padding: 30px 24px 28px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 45%), var(--nexo-surface);
-}
-.lp-beneficio::before {
-  content: ''; position: absolute; inset: 0 0 auto; height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(169, 133, 231, 0.6), transparent);
+  width: 100%;
+  padding: 24px;
 }
 
 /* ============================================================
@@ -334,7 +367,7 @@ section { padding: 96px 0; position: relative; }
   transition: transform 0.2s, border-color 0.2s;
 }
 .flow-card:hover { transform: translateY(-3px); border-color: var(--nexo-accent); }
-.flow-card h3 { font-size: 1.05rem; margin: 20px 0 10px; }
+.flow-card h3 { font-size: 1.1rem; line-height: 1.35; margin: 16px 0 8px; }
 .flow-card p { color: var(--nexo-text-2); font-size: 0.92rem; line-height: 1.75; margin: 0; }
 .lp-passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .lp-passos > li { min-width: 0; }
@@ -660,15 +693,14 @@ section { padding: 96px 0; position: relative; }
   border-radius: var(--nexo-radius-sm);
   padding: 18px;
 }
-.demo-chart-card h5, .demo-chart-card h3 { font-size: 1rem; margin: 0 0 6px; }
+.demo-chart-card h5, .demo-chart-card h3 { font-size: 1.02rem; line-height: 1.35; margin: 0 0 6px; }
 .demo-chart-card .sub { color: var(--nexo-text-3); font-size: 0.78rem; margin-bottom: 12px; }
 
 /* ============================================================
    12. Método NEXO (report-blocks)
    ============================================================ */
 .report-blocks {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
-  margin-top: 36px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px;
 }
 .report-block {
   background: var(--nexo-surface);
@@ -723,9 +755,9 @@ section { padding: 96px 0; position: relative; }
   font-size: 1.05rem; font-weight: 700; letter-spacing: 0.08em; line-height: 1.35;
   margin-bottom: 6px;
 }
-.plan.bronze .plan-name { color: #cd7f32; }
-.plan.prata  .plan-name { color: #c0c0c0; }
-.plan.ouro   .plan-name { color: #ffd700; }
+.plan.bronze .plan-name { color: #e9b289; }
+.plan.prata  .plan-name { color: #d3d2e3; }
+.plan.ouro   .plan-name { color: #f4ce7c; }
 .plan.personalizado .plan-name { color: var(--nexo-accent-text); }
 .plan-tag { color: var(--nexo-text-2); font-size: 0.9rem; margin-bottom: 22px; }
 .plan-price { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 1.5rem; font-weight: 700; }
@@ -792,9 +824,9 @@ section { padding: 96px 0; position: relative; }
 /* Rodapé da landing: de ponta a ponta, colunas espalhadas na horizontal. */
 .lp-rodape {
   margin-top: 0; padding: 72px 0 28px;
-  background: radial-gradient(ellipse 60% 120% at 50% 0%, rgba(169, 133, 231, 0.07), transparent 62%), var(--nexo-bg-2);
+  background: rgb(19 13 28 / 32%);
 }
-.lp-rodape-largo { width: 100%; max-width: 1600px; margin: 0 auto; padding-inline: clamp(20px, 5vw, 80px); }
+.lp-rodape-largo { width: 100%; max-width: 1240px; margin: 0 auto; padding-inline: 24px; }
 .lp-rodape-grade {
   display: grid; grid-template-columns: minmax(220px, 340px) repeat(3, minmax(0, auto));
   justify-content: space-between; gap: 40px 56px;
@@ -831,7 +863,6 @@ section { padding: 96px 0; position: relative; }
 .text-link { color: var(--nexo-accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .text-link:hover { color: var(--nexo-text); }
 .commercial-note { color: var(--nexo-text-3); font-size: 0.86rem; line-height: 1.75; }
-.opportunities-section, .reviews-section, .method-section { background: var(--nexo-bg-2); }
 
 .chart-summary, .video-description { margin-top: 10px; color: var(--nexo-text-2); font-size: 0.84rem; }
 .chart-summary summary, .video-description summary { cursor: pointer; min-height: 44px; padding: 10px 2px; }
@@ -896,7 +927,6 @@ section { padding: 96px 0; position: relative; }
   .nav-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 8px 0 4px; border-top: 1px solid var(--nexo-border); }
   .nav-links a { display: flex; justify-content: center; font-size: 0.9rem; padding: 10px 8px; border-radius: 8px; }
   .nav-links a:hover, .nav-links a:focus-visible { background: var(--nexo-surface-2); }
-  .lp-hero { padding: 92px 0 88px; }
   .demo-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .demo-charts { grid-template-columns: 1fr; }
   .report-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -910,15 +940,14 @@ section { padding: 96px 0; position: relative; }
 @media (max-width: 640px) {
   .container { padding-inline: 20px; }
   section { padding: 68px 0; }
-  .lp-hero { padding: 72px 0 72px; }
-  .lp-hero h1 { font-size: clamp(2.1rem, 1.2rem + 5vw, 2.7rem); max-width: 16ch; }
+  body:has(> main > .lp-hero) > main > .lp-hero { padding-block: 3.5rem 3.75rem; }
+  .lp-hero h1 { font-size: clamp(2.08rem, 1.35rem + 4vw, 2.8rem); max-width: 18ch; }
   .lp-hero .lead { font-size: 1rem; }
-  .hero-cta { margin-top: 30px; gap: 10px; }
-  .hero-cta .btn-nexo { flex: 1 1 220px; }
+  .hero-cta { margin: 24px auto 0; gap: 10px; max-width: 27rem; }
+  .hero-cta .btn-nexo { flex: 1 1 200px; width: 100%; white-space: normal; text-align: center; }
   .section-tag { font-size: 0.76rem; padding: 6px 11px; margin-bottom: 18px; }
   .section-tag--destaque { font-size: 0.86rem; padding: 7px 15px; }
   .section-subtitle { font-size: 0.98rem; line-height: 1.75; }
-  .lp-secao-cabeca { margin-bottom: 36px; }
   .nexo-header-inner { padding: 10px 16px; gap: 8px; }
   .brand { gap: 8px; }
   .brand-symbol { height: 34px; }
@@ -963,7 +992,7 @@ section { padding: 96px 0; position: relative; }
   .nexo-header .brand-text .b2 { display: none; }
 }
 @media (max-width: 420px) {
-  .container { padding-inline: 16px; }
+  .container, .lp-rodape-largo { padding-inline: 16px; }
   .nexo-header-inner { padding-inline: 14px; gap: 6px; }
   .header-actions { gap: 4px; }
   .header-actions .btn-nexo { padding-inline: 10px; }

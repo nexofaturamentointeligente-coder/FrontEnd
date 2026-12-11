@@ -1,7 +1,7 @@
 /* Visão Geral */
 .app-shell .nexo-card.cliente-analise-recente {
   border-inline-start: 3px solid var(--primary-2);
-  background: color-mix(in srgb, var(--primary-2) 13%, var(--surface));
+  background: color-mix(in srgb, var(--primary-2) 9%, var(--surface));
 }
 
 .cliente-analise-recente .bloco-acao {
@@ -151,6 +151,11 @@
 @media (min-width: 1120px) {
   .cliente-visao-grade.com-sintese {
     grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  }
+
+  .cliente-sintese {
+    /* O botão flutuante ocupa 48 px a 8 px da borda; mantenha 8 px livres. */
+    padding-inline-end: max(16px, calc(64px - var(--portal-gutter)));
   }
 }
 

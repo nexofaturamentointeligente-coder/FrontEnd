@@ -288,6 +288,10 @@ html[data-theme="light"] .admin-overview {
 
 .admin-queue-empty p { margin: 0; }
 
+@container (max-width: 800px) {
+    .admin-metric .kpi-label { min-block-size: 2.6em; }
+}
+
 @container (min-width: 570px) {
     .admin-overview .admin-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .app-shell--admin .admin-metric:nth-child(n+3) { border-block-start: 0; }

@@ -134,18 +134,19 @@
     } catch (error) { fallback(); }
   }
 
-  /* ---- Paleta NEXO (mesma do nexo.css) ---- */
+  /* ---- Paleta dos gráficos demonstrativos ---- */
+  var estilos = window.getComputedStyle(document.body);
   var NEXO = {
-    purple:   '#a855f7',
-    purpleD:  '#7c3aed',
-    green:    '#22c55e',
-    amber:    '#f59e0b',
-    info:     '#38bdf8',
-    text:     '#e8e9f0',
-    textMut:  '#9aa0b7',
-    textDim:  '#6a7088',
-    grid:     'rgba(255,255,255,0.06)',
-    surface:  '#181824'
+    purple:  '#ba9cf2',
+    purpleD: '#9b7bc9',
+    green:   '#80cbb2',
+    amber:   '#efb96e',
+    info:    '#8fc5ff',
+    text:    estilos.getPropertyValue('--nexo-text').trim(),
+    textMut: estilos.getPropertyValue('--nexo-text-2').trim(),
+    grid:    'rgba(228,207,250,0.15)',
+    surface: estilos.getPropertyValue('--nexo-surface-2').trim(),
+    markerBorder: estilos.getPropertyValue('--nexo-bg').trim()
   };
 
   /* ---- Layout base reaproveitado pelos 2 gráficos ---- */
@@ -178,7 +179,7 @@
 
   /* ============================================================
      1) demo-chart-evolucao — linha multissérie de 5 meses
-        Compras (laranja) vs Faturamento (azul neon)
+        Compras (âmbar) e faturamento (azul)
      ============================================================ */
   (function () {
     var el = document.getElementById('demo-chart-evolucao');
@@ -193,7 +194,7 @@
         name: 'Compras',
         x: meses, y: compras,
         line: { color: NEXO.amber, width: 2.5, shape: 'spline', smoothing: 0.8 },
-        marker: { color: NEXO.amber, size: 7, line: { color: '#0c0c14', width: 2 } },
+        marker: { color: NEXO.amber, size: 7, line: { color: NEXO.markerBorder, width: 2 } },
         hovertemplate: '<b>%{x}</b><br>Compras: R$ %{y:,.0f}<extra></extra>'
       },
       {
@@ -201,9 +202,9 @@
         name: 'Vendas',
         x: meses, y: vendas,
         line: { color: NEXO.info, width: 2.5, shape: 'spline', smoothing: 0.8 },
-        marker: { color: NEXO.info, size: 7, line: { color: '#0c0c14', width: 2 } },
+        marker: { color: NEXO.info, size: 7, line: { color: NEXO.markerBorder, width: 2 } },
         // A faixa entre compras e vendas: o descasamento do mês, visível no próprio gráfico.
-        fill: 'tonexty', fillcolor: 'rgba(245,158,11,0.10)',
+        fill: 'tonexty', fillcolor: 'rgba(239,185,110,0.14)',
         hovertemplate: '<b>%{x}</b><br>Vendas: R$ %{y:,.0f}<extra></extra>'
       }
     ], baseLayout({
@@ -245,7 +246,7 @@
       y: produtos,
       marker: {
         color: [NEXO.purple, NEXO.info, NEXO.amber, NEXO.green, NEXO.purpleD],
-        line: { color: 'rgba(255,255,255,0.08)', width: 1 }
+        line: { color: NEXO.markerBorder, width: 1 }
       },
       hovertemplate: '<b>%{y}</b><br>R$ %{x:,.0f}<extra></extra>'
     }], baseLayout({
